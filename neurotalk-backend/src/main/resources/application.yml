@@ -1,0 +1,78 @@
+server:
+  port: 8080
+  shutdown: graceful
+
+spring:
+  application:
+    name: neurotalk-backend
+
+  datasource:
+    url: "jdbc:mysql://localhost:3306/neurotalk?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
+    username: "root"
+    password: "deepu@123"
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc:
+          time_zone: UTC
+
+  servlet:
+    multipart:
+      max-file-size: 25MB
+      max-request-size: 27MB
+
+  task:
+    execution:
+      pool:
+        core-size: 2
+        max-size: 6
+        queue-capacity: 100
+      thread-name-prefix: neurotalk-worker-
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+
+neurotalk:
+  security:
+    jwt-secret: "bXktbmV1cm90YWxrLWxvY2FsLXNlY3JldC1rZXktMzItYnl0ZXMtbG9uZy0yMDI2"
+    access-token-minutes: 1440
+
+  cors:
+    allowed-origins: "http://localhost:5173"
+
+  storage:
+    root: "./storage"
+    resume-max-bytes: 5242880
+    audio-max-bytes: 26214400
+
+  ai:
+    provider: gemini
+    fallback-to-demo: true
+    gemini-api-key: ""
+    gemini-model: "gemini-3.8-flash"
+    gemini-base-url: "https://generativelanguage.googleapis.com/v1beta"
+    timeout-seconds: 60
+
+  # Kept because the current Java voice-answer flow still calls SpeechAnalysisClient.
+  # Removing this section does not switch audio transcription to Gemini.
+  speech:
+    base-url: "http://localhost:8000"
+    connect-timeout-seconds: 5
+    read-timeout-seconds: 180
+
+logging:
+  level:
+    root: INFO
+    com.neurotalk.backend: INFO
